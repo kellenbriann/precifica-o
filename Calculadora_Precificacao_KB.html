@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precificação · KB School</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bege:#F5F0E8;--bege-dark:#EDE7D9;--bege-mid:#E0D8CA;
+    --black:#1A1A1A;--grey:#6B6B6B;--grey-light:#A8A8A8;
+    --line:#D4CCBC;--gold:#C4A962;--white:#FFFFFF;
+    --green:#2D7A3A;--green-bg:#EEF7F0;--red:#C0392B;--red-bg:#FDF0EE;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bege);font-family:'Poppins',sans-serif;color:var(--black);min-height:100vh;}
+  .header{background:var(--black);padding:24px 40px;display:flex;align-items:center;justify-content:space-between;}
+  .header-logo{font-size:13px;font-weight:700;letter-spacing:3px;color:var(--bege);text-transform:uppercase;}
+  .header-tag{font-size:11px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+  /* TABS */
+  .tabs-wrap{max-width:1100px;margin:0 auto;padding:32px 40px 0;}
+  .tabs{display:flex;gap:4px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:4px;width:fit-content;flex-wrap:wrap;}
+  .tab{padding:10px 22px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--grey);font-family:'Poppins',sans-serif;transition:all .2s;white-space:nowrap;}
+  .tab:hover{color:var(--black);}
+  .tab.active{background:var(--black);color:var(--white);}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+  /* HERO */
+  .hero{padding:32px 40px 24px;max-width:1100px;margin:0 auto;}
+  .hero-badge{display:inline-block;background:var(--black);color:var(--bege);font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:999px;margin-bottom:16px;}
+  .hero h1{font-size:clamp(22px,3.5vw,38px);font-weight:800;line-height:1.15;margin-bottom:10px;}
+  .hero h1 span{position:relative;display:inline-block;}
+  .hero h1 span::after{content:'';position:absolute;bottom:2px;left:0;right:0;height:3px;background:var(--gold);border-radius:2px;}
+  .hero p{font-size:13px;color:var(--grey);line-height:1.7;max-width:500px;}
+  /* LAYOUT */
+  .main,.proj-main{max-width:1100px;margin:0 auto;padding:0 40px 60px;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start;}
+  @media(max-width:900px){.main,.proj-main{grid-template-columns:1fr;padding:0 20px 60px;}.hero,.tabs-wrap{padding-left:20px;padding-right:20px;}.header{padding:20px;}}
+  /* CARD */
+  .card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px 26px;margin-bottom:14px;}
+  .card-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--grey);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .card-title::after{content:'';flex:1;height:1px;background:var(--line);}
+  /* SELECTS */
+  .select-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  @media(max-width:600px){.select-grid{grid-template-columns:1fr;}.model-grid{grid-template-columns:1fr 1fr;}}
+  .select-btn,.model-btn{background:var(--bege);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;transition:all .2s;text-align:left;font-family:'Poppins',sans-serif;}
+  .select-btn{padding:14px 16px;}.model-btn{padding:12px 10px;font-size:11px;font-weight:600;color:var(--black);}
+  .select-btn:hover,.model-btn:hover{border-color:var(--black);background:var(--bege-dark);}
+  .select-btn.active,.model-btn.active{background:var(--black);border-color:var(--black);color:var(--white);}
+  .btn-title{font-size:12px;font-weight:600;display:block;margin-bottom:2px;}
+  .btn-desc{font-size:10px;color:var(--grey);font-weight:400;line-height:1.4;}
+  .select-btn.active .btn-desc{color:#ccc;}
+  /* INPUTS */
+  .input-row{display:flex;flex-direction:column;gap:12px;}
+  .input-group{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .input-label{font-size:13px;font-weight:500;color:var(--black);flex:1;line-height:1.4;}
+  .input-sub{font-size:10px;color:var(--grey);font-weight:400;display:block;}
+  .input-field{display:flex;align-items:center;background:var(--bege);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;width:160px;flex-shrink:0;}
+  .input-prefix{padding:0 10px;font-size:11px;font-weight:600;color:var(--grey);background:var(--bege-dark);border-right:1px solid var(--line);height:40px;display:flex;align-items:center;white-space:nowrap;}
+  .input-field input{border:none;outline:none;background:transparent;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--black);width:100%;padding:0 12px;height:40px;text-align:right;}
+  .input-field input::placeholder{color:var(--grey-light);font-weight:400;}
+  /* COLLAB */
+  .collab-header{display:grid;grid-template-columns:1fr 140px 36px;gap:8px;padding:0 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px;}
+  .collab-header span{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--grey);}
+  .collab-row{display:grid;grid-template-columns:1fr 140px 36px;gap:8px;margin-bottom:8px;align-items:center;}
+  .collab-row input,.proj-input{border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;font-family:'Poppins',sans-serif;font-size:12px;color:var(--black);background:var(--bege);outline:none;width:100%;transition:border-color .2s;}
+  .collab-row input:focus,.proj-input:focus{border-color:var(--black);}
+  .collab-row input::placeholder,.proj-input::placeholder{color:var(--grey-light);}
+  .collab-value,.proj-num{display:flex;align-items:center;background:var(--bege);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;}
+  .collab-value .prefix,.proj-num .prefix{padding:0 8px;font-size:10px;font-weight:600;color:var(--grey);background:var(--bege-dark);border-right:1px solid var(--line);height:38px;display:flex;align-items:center;white-space:nowrap;}
+  .collab-value input,.proj-num input{border:none;background:transparent;outline:none;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--black);width:100%;padding:0 8px;height:38px;text-align:right;}
+  .btn-remove{background:none;border:1.5px solid var(--line);border-radius:8px;width:36px;height:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:16px;transition:all .2s;flex-shrink:0;}
+  .btn-remove:hover{border-color:#cc3333;color:#cc3333;background:#fff5f5;}
+  .btn-add{background:none;border:1.5px dashed var(--line);border-radius:8px;padding:10px 16px;font-family:'Poppins',sans-serif;font-size:12px;font-weight:500;color:var(--grey);cursor:pointer;width:100%;margin-top:4px;transition:all .2s;display:flex;align-items:center;gap:6px;justify-content:center;}
+  .btn-add:hover{border-color:var(--black);color:var(--black);background:var(--bege-dark);}
+  /* COSTS */
+  .cost-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bege-mid);}
+  .cost-row:last-child{border-bottom:none;}
+  .cost-label{font-size:13px;font-weight:500;color:var(--black);flex:1;}
+  .cost-input{display:flex;align-items:center;background:var(--bege);border:1.5px solid var(--line);border-radius:8px;overflow:hidden;width:150px;flex-shrink:0;}
+  .cost-input .prefix{padding:0 8px;font-size:11px;font-weight:600;color:var(--grey);background:var(--bege-dark);border-right:1px solid var(--line);height:38px;display:flex;align-items:center;white-space:nowrap;}
+  .cost-input input{border:none;outline:none;background:transparent;font-family:'Poppins',sans-serif;font-size:12px;font-weight:600;color:var(--black);width:100%;padding:0 10px;height:38px;text-align:right;}
+  .cost-input input::placeholder{color:var(--grey-light);font-weight:400;}
+  /* MARGEM */
+  .margin-display{font-size:28px;font-weight:800;color:var(--black);text-align:center;padding:16px;background:var(--bege-dark);border-radius:12px;border:1.5px solid var(--line);margin-bottom:8px;}
+  .range-wrapper{display:flex;align-items:center;gap:14px;margin-top:8px;}
+  .range-slider{flex:1;-webkit-appearance:none;height:4px;background:var(--line);border-radius:2px;outline:none;}
+  .range-slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--black);cursor:pointer;border:3px solid var(--bege);box-shadow:0 0 0 1px var(--black);}
+  /* PROLABORE */
+  .prolab-wrap{display:flex;align-items:center;background:var(--bege);border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px;}
+  .prolab-wrap .prefix{padding:0 16px;font-size:14px;font-weight:700;color:var(--grey);background:var(--bege-dark);border-right:1px solid var(--line);height:52px;display:flex;align-items:center;}
+  .prolab-wrap input{border:none;outline:none;background:transparent;font-family:'Poppins',sans-serif;font-size:20px;font-weight:700;color:var(--black);width:100%;padding:0 16px;height:52px;text-align:right;}
+  /* RESULT PANEL */
+  .result-panel{position:sticky;top:24px;}
+  .result-card,.proj-result-card{background:var(--black);border-radius:20px;padding:28px 26px;color:var(--bege);margin-bottom:14px;}
+  .result-tag{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .result-title{font-size:13px;font-weight:400;color:#bbb;margin-bottom:24px;line-height:1.5;}
+  .result-value-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey-light);margin-bottom:6px;}
+  .result-value{font-size:38px;font-weight:800;color:var(--white);line-height:1;margin-bottom:6px;transition:all .3s;}
+  .result-sub{font-size:11px;color:var(--grey-light);margin-bottom:24px;}
+  .result-divider{height:1px;background:rgba(255,255,255,.1);margin:16px 0;}
+  .result-breakdown{display:flex;flex-direction:column;gap:10px;}
+  .breakdown-item{display:flex;justify-content:space-between;align-items:center;}
+  .breakdown-label{font-size:12px;color:var(--grey-light);font-weight:400;}
+  .breakdown-value{font-size:13px;font-weight:600;color:var(--bege);}
+  .breakdown-value.highlight{color:var(--gold);}
+  .result-alert{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;margin-top:16px;font-size:11px;color:#bbb;line-height:1.6;}
+  .result-model{background:rgba(196,169,98,.12);border:1px solid rgba(196,169,98,.3);border-radius:10px;padding:12px 14px;margin-top:12px;}
+  .result-model-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+  .result-model-value{font-size:13px;font-weight:600;color:var(--bege);}
+  /* PROJ RESULT ITEMS */
+  .pri-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--grey-light);margin-bottom:4px;}
+  .pri-value{font-size:22px;font-weight:800;color:var(--white);}
+  .pri-sub{font-size:11px;color:var(--grey-light);margin-top:2px;}
+  .proj-result-item{margin-bottom:16px;}
+  /* NICHE ROWS */
+  .niche-header,.niche-row{display:grid;gap:8px;margin-bottom:8px;}
+  .niche-header{grid-template-columns:1.4fr 0.8fr 0.8fr 0.8fr 36px;padding:0 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px;align-items:center;}
+  .niche-row{grid-template-columns:1.4fr 0.8fr 0.8fr 0.8fr 36px;align-items:center;}
+  .niche-header span{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--grey);}
+  /* RESULTS TABLE */
+  .results-table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .results-table th{text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--grey);padding:8px 12px;background:var(--bege-dark);border-bottom:1px solid var(--line);}
+  .results-table th:first-child{border-radius:8px 0 0 0;}.results-table th:last-child{border-radius:0 8px 0 0;}
+  .results-table td{padding:11px 12px;font-size:12px;border-bottom:1px solid var(--bege-mid);color:var(--black);}
+  .results-table tr:last-child td{border-bottom:none;}
+  .results-table tr:hover td{background:var(--bege-dark);}
+  .badge-best{display:inline-block;background:var(--green-bg);color:var(--green);border:1px solid #c3e6cb;border-radius:999px;font-size:10px;font-weight:700;padding:2px 10px;}
+  .badge-heavy{display:inline-block;background:var(--red-bg);color:var(--red);border:1px solid #f5c6cb;border-radius:999px;font-size:10px;font-weight:700;padding:2px 10px;}
+  .badge-ok{display:inline-block;background:var(--bege-dark);color:var(--grey);border:1px solid var(--line);border-radius:999px;font-size:10px;font-weight:700;padding:2px 10px;}
+  /* SCORE BAR */
+  .score-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:5px;}
+  .score-fill{height:100%;border-radius:3px;transition:width .5s;}
+  /* FOOTER */
+  .footer-note{text-align:center;font-size:11px;color:var(--grey-light);padding:28px 40px;border-top:1px solid var(--line);max-width:1100px;margin:0 auto;}
+  @keyframes pulse{0%{opacity:1}50%{opacity:.6}100%{opacity:1}}
+  .updating{animation:pulse .3s ease;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">KB School</div>
+  <div class="header-tag">Calculadora de Precificação</div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('precificacao',this)">📊 Precificação</button>
+    <button class="tab" onclick="switchTab('nicho',this)">🎯 Análise de Nicho</button>
+  </div>
+</div>
+
+<!-- TAB 1 — PRECIFICAÇÃO -->
+<div id="tab-precificacao" class="tab-content active">
+  <div class="hero">
+    <span class="hero-badge">✦ Calculadora automática</span>
+    <h1>Descubra o valor<br>do seu <span>contrato ideal</span></h1>
+    <p>Preencha os dados e a calculadora define automaticamente o ticket mínimo da sua agência.</p>
+  </div>
+  <div class="main">
+    <div>
+      <div class="card">
+        <div class="card-title">01 · Modelo de Negócio</div>
+        <div class="select-grid">
+          <button class="select-btn" onclick="selBtn('negocio','lifestyle',this)" data-group="negocio">
+            <span class="btn-title">Lifestyle Business</span>
+            <span class="btn-desc">Crescimento intencional alinhado à sua vida.</span>
+          </button>
+          <button class="select-btn" onclick="selBtn('negocio','growth',this)" data-group="negocio">
+            <span class="btn-title">Growth Business</span>
+            <span class="btn-desc">Foco em escala e crescimento acelerado.</span>
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">02 · Modelo de Agência</div>
+        <div class="model-grid">
+          <button class="model-btn" onclick="selModel(this)">Boutique</button>
+          <button class="model-btn" onclick="selModel(this)">Produtizada</button>
+          <button class="model-btn" onclick="selModel(this)">De Método</button>
+          <button class="model-btn" onclick="selModel(this)">Especializada</button>
+          <button class="model-btn" onclick="selModel(this)">Solo</button>
+          <button class="model-btn" onclick="selModel(this)">Full Service</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">03 · Clientes e Margem</div>
+        <div class="input-row">
+          <div class="input-group">
+            <div class="input-label">Número ideal de clientes<span class="input-sub">Quantos por mês?</span></div>
+            <div class="input-field"><div class="input-prefix">clientes</div><input type="number" id="numClientes" min="1" max="100" value="10" oninput="calc()"></div>
+          </div>
+        </div>
+        <div style="margin-top:18px">
+          <div style="font-size:13px;font-weight:500;margin-bottom:10px">Margem de lucro desejada<span style="font-size:10px;color:var(--grey);font-weight:400;display:block">Percentual sobre o faturamento</span></div>
+          <div class="margin-display" id="marginDisplay">30%</div>
+          <div class="range-wrapper">
+            <span style="font-size:11px;color:var(--grey)">10%</span>
+            <input type="range" class="range-slider" id="margem" min="10" max="80" value="30" oninput="updateMargem(this.value)">
+            <span style="font-size:11px;color:var(--grey)">80%</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">04 · Pró-labore Desejado</div>
+        <div style="font-size:13px;color:var(--grey);margin-bottom:8px">Quanto você precisa retirar por mês?</div>
+        <div class="prolab-wrap"><div class="prefix">R$</div><input type="number" id="prolabore" placeholder="0,00" oninput="calc()"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">05 · Equipe / Colaboradores</div>
+        <div class="collab-header"><span>Cargo / Função</span><span>Custo mensal</span><span></span></div>
+        <div id="collabRows">
+          <div class="collab-row"><input type="text" placeholder="Ex: Social Media" oninput="calc()"><div class="collab-value"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calc()"></div><button class="btn-remove" onclick="rmRow(this,'collabRows')">×</button></div>
+          <div class="collab-row"><input type="text" placeholder="Ex: Designer" oninput="calc()"><div class="collab-value"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calc()"></div><button class="btn-remove" onclick="rmRow(this,'collabRows')">×</button></div>
+        </div>
+        <button class="btn-add" onclick="addCollab()">+ Adicionar colaborador</button>
+      </div>
+      <div class="card">
+        <div class="card-title">06 · Custos Fixos e Variáveis</div>
+        <div class="cost-row"><div class="cost-label">Imposto (DAS / Simples)</div><div class="cost-input"><div class="prefix">R$</div><input type="number" id="imposto" placeholder="0" oninput="calc()"></div></div>
+        <div class="cost-row"><div class="cost-label">Aplicativos e ferramentas</div><div class="cost-input"><div class="prefix">R$</div><input type="number" id="aplicativos" placeholder="0" oninput="calc()"></div></div>
+        <div class="cost-row"><div class="cost-label">Jurídico</div><div class="cost-input"><div class="prefix">R$</div><input type="number" id="juridico" placeholder="0" oninput="calc()"></div></div>
+        <div class="cost-row"><div class="cost-label">Contabilidade</div><div class="cost-input"><div class="prefix">R$</div><input type="number" id="contabilidade" placeholder="0" oninput="calc()"></div></div>
+        <div class="cost-row"><div class="cost-label">Outros custos fixos</div><div class="cost-input"><div class="prefix">R$</div><input type="number" id="outros" placeholder="0" oninput="calc()"></div></div>
+      </div>
+    </div>
+    <div class="result-panel">
+      <div class="result-card">
+        <div class="result-tag">✦ Resultado automático</div>
+        <div class="result-title">Ticket mínimo por cliente:</div>
+        <div class="result-value-label">Valor do contrato</div>
+        <div class="result-value" id="ticketValue">R$ —</div>
+        <div class="result-sub" id="ticketSub">Preencha os dados ao lado</div>
+        <div class="result-divider"></div>
+        <div class="result-breakdown">
+          <div class="breakdown-item"><span class="breakdown-label">Total de custos</span><span class="breakdown-value" id="bTotalCustos">R$ 0</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Pró-labore</span><span class="breakdown-value" id="bProlabore">R$ 0</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Ponto de equilíbrio</span><span class="breakdown-value" id="bEquilibrio">R$ 0</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Custo por cliente</span><span class="breakdown-value" id="bCustoCliente">R$ 0</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Margem de lucro</span><span class="breakdown-value highlight" id="bMargem">30%</span></div>
+          <div class="breakdown-item"><span class="breakdown-label">Faturamento meta/mês</span><span class="breakdown-value highlight" id="bFaturamento">R$ 0</span></div>
+        </div>
+        <div id="modelInfo" class="result-model" style="display:none">
+          <div class="result-model-label">Modelo selecionado</div>
+          <div class="result-model-value" id="modelText">—</div>
+        </div>
+        <div class="result-alert" id="resultAlert">Preencha os campos para visualizar o ticket ideal.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3 — NICHO -->
+<div id="tab-nicho" class="tab-content">
+  <div class="hero">
+    <span class="hero-badge">✦ Análise de nicho</span>
+    <h1>Qual nicho entrega <span>mais resultado</span> com menos esforço?</h1>
+    <p>Compare nichos pelo ticket médio, horas mensais e nível de dificuldade. Veja qual vale mais a pena focar.</p>
+  </div>
+  <div class="proj-main">
+    <div>
+      <div class="card">
+        <div class="card-title">Nichos para comparar</div>
+        <div class="niche-header">
+          <span>Nicho / Segmento</span><span>Ticket médio (R$)</span><span>Horas/mês</span><span>Dificuldade (1–5)</span><span></span>
+        </div>
+        <div id="nicheRows">
+          <div class="niche-row">
+            <input class="proj-input" type="text" placeholder="Ex: Saúde / Clínicas" oninput="calcNiche()">
+            <div class="proj-num"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">h</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">★</div><input type="number" min="1" max="5" placeholder="1-5" oninput="calcNiche()"></div>
+            <button class="btn-remove" onclick="rmRow(this,'nicheRows');calcNiche()">×</button>
+          </div>
+          <div class="niche-row">
+            <input class="proj-input" type="text" placeholder="Ex: Moda / Varejo" oninput="calcNiche()">
+            <div class="proj-num"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">h</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">★</div><input type="number" min="1" max="5" placeholder="1-5" oninput="calcNiche()"></div>
+            <button class="btn-remove" onclick="rmRow(this,'nicheRows');calcNiche()">×</button>
+          </div>
+          <div class="niche-row">
+            <input class="proj-input" type="text" placeholder="Ex: Gastronomia" oninput="calcNiche()">
+            <div class="proj-num"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">h</div><input type="number" placeholder="0" oninput="calcNiche()"></div>
+            <div class="proj-num"><div class="prefix">★</div><input type="number" min="1" max="5" placeholder="1-5" oninput="calcNiche()"></div>
+            <button class="btn-remove" onclick="rmRow(this,'nicheRows');calcNiche()">×</button>
+          </div>
+        </div>
+        <button class="btn-add" onclick="addNiche()">+ Adicionar nicho</button>
+      </div>
+      <div class="card" id="nicheResultCard" style="display:none">
+        <div class="card-title">Comparativo de nichos</div>
+        <table class="results-table"><thead><tr><th>Nicho</th><th>Ticket</th><th>R$/hora</th><th>Score</th><th></th></tr></thead><tbody id="nicheTableBody"></tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="proj-result-card">
+        <div class="result-tag">✦ Recomendação automática</div>
+        <div id="nicheResultMsg" style="font-size:13px;color:#bbb;line-height:1.6;margin-bottom:16px">Preencha pelo menos dois nichos para ver a recomendação.</div>
+        <div id="nicheBest" class="proj-result-item" style="display:none">
+          <div class="pri-label">✦ Nicho mais eficiente</div>
+          <div class="pri-value" id="nicheBestName">—</div>
+          <div class="pri-sub" id="nicheBestSub">—</div>
+        </div>
+        <div class="result-divider" id="nicheDiv" style="display:none"></div>
+        <div id="nicheWorst" class="proj-result-item" style="display:none">
+          <div class="pri-label">⚠️ Nicho mais desafiador</div>
+          <div class="pri-value" style="font-size:18px" id="nicheWorstName">—</div>
+          <div class="pri-sub" id="nicheWorstSub">—</div>
+        </div>
+        <div id="nicheTip" class="result-alert" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  KB School · @kellenbrian<br>
+  <span style="opacity:.5">Empresa organizada proporciona leveza na vida.</span>
+</div>
+
+<script>
+let selNegocio='',selAgencia='';
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function selBtn(group,val,btn){
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(group==='negocio')selNegocio=val;
+  updModel();calc();
+}
+
+function selModel(btn){
+  document.querySelectorAll('.model-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selAgencia=btn.textContent;
+  updModel();calc();
+}
+
+function updModel(){
+  const info=document.getElementById('modelInfo'),text=document.getElementById('modelText');
+  const nl={lifestyle:'Lifestyle Business',growth:'Growth Business'};
+  if(selAgencia||selNegocio){
+    info.style.display='block';
+    let p=[];
+    if(selNegocio)p.push(nl[selNegocio]);
+    if(selAgencia)p.push(selAgencia);
+    text.textContent=p.join(' · ');
+  }else{info.style.display='none';}
+}
+
+function updateMargem(v){
+  document.getElementById('marginDisplay').textContent=v+'%';
+  document.getElementById('bMargem').textContent=v+'%';
+  calc();
+}
+
+function rmRow(btn,cid){
+  const rows=document.getElementById(cid).children;
+  if(rows.length>1)btn.parentElement.remove();
+}
+
+function addCollab(){
+  const c=document.getElementById('collabRows'),r=document.createElement('div');
+  r.className='collab-row';
+  r.innerHTML=`<input type="text" placeholder="Cargo / Função" oninput="calc()"><div class="collab-value"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calc()"></div><button class="btn-remove" onclick="rmRow(this,'collabRows')">×</button>`;
+  c.appendChild(r);
+}
+
+function addNiche(){
+  const c=document.getElementById('nicheRows'),r=document.createElement('div');
+  r.className='niche-row';
+  r.innerHTML=`<input class="proj-input" type="text" placeholder="Nome do nicho" oninput="calcNiche()"><div class="proj-num"><div class="prefix">R$</div><input type="number" placeholder="0" oninput="calcNiche()"></div><div class="proj-num"><div class="prefix">h</div><input type="number" placeholder="0" oninput="calcNiche()"></div><div class="proj-num"><div class="prefix">★</div><input type="number" min="1" max="5" placeholder="1-5" oninput="calcNiche()"></div><button class="btn-remove" onclick="rmRow(this,'nicheRows');calcNiche()">×</button>`;
+  c.appendChild(r);
+}
+
+function getCollab(){
+  let t=0;
+  document.querySelectorAll('.collab-row').forEach(r=>{
+    const n=r.querySelectorAll('input[type="number"]');
+    if(n.length>0)t+=parseFloat(n[0].value)||0;
+  });
+  return t;
+}
+
+function fmt(v){return'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function calc(){
+  const nc=parseFloat(document.getElementById('numClientes').value)||0;
+  const mg=parseFloat(document.getElementById('margem').value)/100;
+  const pl=parseFloat(document.getElementById('prolabore').value)||0;
+  const im=parseFloat(document.getElementById('imposto').value)||0;
+  const ap=parseFloat(document.getElementById('aplicativos').value)||0;
+  const ju=parseFloat(document.getElementById('juridico').value)||0;
+  const co=parseFloat(document.getElementById('contabilidade').value)||0;
+  const ou=parseFloat(document.getElementById('outros').value)||0;
+  const cl=getCollab();
+  const tc=cl+im+ap+ju+co+ou;
+  const eq=tc+pl;
+  const cc=nc>0?eq/nc:0;
+  const tk=mg<1?cc/(1-mg):cc;
+  const ft=tk*nc;
+  document.getElementById('bTotalCustos').textContent=fmt(tc);
+  document.getElementById('bProlabore').textContent=fmt(pl);
+  document.getElementById('bEquilibrio').textContent=fmt(eq);
+  document.getElementById('bCustoCliente').textContent=fmt(cc);
+  document.getElementById('bFaturamento').textContent=fmt(ft);
+  const tv=document.getElementById('ticketValue');
+  const ts=document.getElementById('ticketSub');
+  const ta=document.getElementById('resultAlert');
+  if(tk>0&&nc>0){
+    tv.textContent=fmt(tk);tv.classList.add('updating');setTimeout(()=>tv.classList.remove('updating'),300);
+    ts.textContent=`por cliente · ${nc} cliente${nc>1?'s':''} · meta ${fmt(ft)}/mês`;
+    if(tk<500)ta.textContent='⚠️ Ticket abaixo de R$ 500. Reveja os custos ou aumente a margem.';
+    else if(tk<1500)ta.textContent='💡 Ticket inicial. Considere menos clientes com valor maior.';
+    else if(tk<4000)ta.textContent='✓ Ticket saudável. Com processos, esse modelo é sustentável.';
+    else ta.textContent='✦ Ticket premium. Certifique-se que a entrega justifica o posicionamento.';
+  }else{tv.textContent='R$ —';ts.textContent='Preencha os dados ao lado';ta.textContent='Preencha todos os campos para visualizar o ticket ideal.';}
+}
+
+function calcNiche(){
+  const rows=document.querySelectorAll('#nicheRows .niche-row');
+  const data=[];
+  rows.forEach(row=>{
+    const inp=row.querySelectorAll('input');
+    const nome=inp[0].value.trim();
+    const ticket=parseFloat(inp[1].value)||0;
+    const horas=parseFloat(inp[2].value)||0;
+    const dif=Math.min(5,Math.max(1,parseFloat(inp[3].value)||3));
+    if(nome&&ticket>0&&horas>0){
+      const rPH=ticket/horas;
+      const score=rPH/dif;
+      data.push({nome,ticket,horas,dif,rPH,score});
+    }
+  });
+  if(data.length<2){
+    document.getElementById('nicheResultCard').style.display='none';
+    document.getElementById('nicheBest').style.display='none';
+    document.getElementById('nicheWorst').style.display='none';
+    document.getElementById('nicheDiv').style.display='none';
+    document.getElementById('nicheTip').style.display='none';
+    document.getElementById('nicheResultMsg').style.display='block';
+    return;
+  }
+  const maxScore=Math.max(...data.map(d=>d.score));
+  const sorted=[...data].sort((a,b)=>b.score-a.score);
+  const best=sorted[0],worst=sorted[sorted.length-1];
+  document.getElementById('nicheResultCard').style.display='block';
+  const tbody=document.getElementById('nicheTableBody');
+  tbody.innerHTML='';
+  sorted.forEach((d,i)=>{
+    const pct=Math.round((d.score/maxScore)*100);
+    const badge=i===0?'<span class="badge-best">Recomendado</span>':i===sorted.length-1?'<span class="badge-heavy">Revisar</span>':'<span class="badge-ok">Regular</span>';
+    const stars='★'.repeat(d.dif)+'☆'.repeat(5-d.dif);
+    tbody.innerHTML+=`<tr><td><strong>${d.nome}</strong></td><td>${fmt(d.ticket)}</td><td style="font-weight:600">${fmt(d.rPH)}/h</td><td><div style="font-size:11px;color:var(--grey)">${stars}</div><div class="score-bar"><div class="score-fill" style="width:${pct}%;background:${i===0?'var(--green)':i===sorted.length-1?'var(--red)':'var(--gold)'}"></div></div></td><td>${badge}</td></tr>`;
+  });
+  document.getElementById('nicheResultMsg').style.display='none';
+  document.getElementById('nicheBest').style.display='block';
+  document.getElementById('nicheWorst').style.display='block';
+  document.getElementById('nicheDiv').style.display='block';
+  document.getElementById('nicheTip').style.display='block';
+  document.getElementById('nicheBestName').textContent=best.nome;
+  document.getElementById('nicheBestSub').textContent=`${fmt(best.rPH)}/hora · dificuldade ${best.dif}/5`;
+  document.getElementById('nicheWorstName').textContent=worst.nome;
+  document.getElementById('nicheWorstSub').textContent=`${fmt(worst.rPH)}/hora · dificuldade ${worst.dif}/5`;
+  document.getElementById('nicheTip').textContent=`✦ O nicho "${best.nome}" oferece o melhor custo-benefício. Alto retorno por hora com menor desgaste operacional.`;
+}
+
+calc();
+</script>
+</body>
+</html>
